@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PATIENTS } from './data/mockPatients.js';
 import './App.css';
 
@@ -6,19 +6,21 @@ function App() {
   // --- STATE MANAGEMENT ---
   // TODO: 1. Create a state variable `patients` initialized with the PATIENTS data from mockPatients.js.
   // TODO: 2. Create a state variable `selectedPatientId` initialized to null. This will track which patient is selected.
-
+  const [patients, setPatients] = useState(PATIENTS);
+  const [selectedPatientId, setSelectedPatientId] = useState(null);
 
   // --- DERIVED STATE ---
   // Find the full patient object based on the selectedPatientId.
-  const selectedPatient = null; // TODO: 3. Replace `null` with logic to find the selected patient from the `patients` array using `selectedPatientId`.
-
+  const [selectedPatient, setSelectedPatient] = useState(null); // TODO: 3. Replace `null` with logic to find the selected patient from the `patients` array using `selectedPatientId`.
+  
 
   //--- EVENT HANDLERS ---
   const handleSelectPatient = (patientId) => {
     // TODO: 4. Set the `selectedPatientId` state to the `patientId` passed to this function.
+    setSelectedPatientId(patientId);
   };
 
-  const handleAddNote = (noteText) => {
+  const handleAddNote = (noteText, patientId) => {
     // This is the most complex part.
     // TODO: 6. Logic to add a new note to the selected patient.
     // 1. Check if a patient is selected and the noteText is not empty.
@@ -28,6 +30,10 @@ function App() {
     // 5. Create a new `patients` array, with the updated patient object.
     // 6. Update the `patients` state with this new array.
     console.log("Adding note:", noteText); // Placeholder
+    if(patientId!=selectedPatient){
+      return;
+    }
+    
   };
 
 
@@ -43,7 +49,14 @@ function App() {
               - It should have an `onClick` that calls `handleSelectPatient` with the patient's ID.
               - Add a conditional `className`: 'patient-item ' + (patient.id === selectedPatientId ? 'active' : '')
               - Inside the list item, display the patient's name and date of birth.
-          */}
+          */
+            patients.map((patient)=>{
+              <div key={patient.id} onClick={handleSelectPatient(patient.id)} className={`patient-item ${patient.id==selectedPatientId ? "active" : ""}`}>
+                <p>Patient's Name : {patient.name}</p>
+                <p>Date of birth : {patient.dob}</p>
+              </div>
+            })
+          }
         </ul>
       </aside>
 
@@ -82,25 +95,25 @@ const PatientDetails = ({ patient, onAddNote }) => {
         ))}
       </section>
       
-      <AddNoteForm onAddNote={onAddNote} />
+      <AddNoteForm onAddNote={()=> {onAddNote, patient.id}} />
     </div>
   );
 };
 
 
-const AddNoteForm = ({ onAddNote }) => {
+const AddNoteForm = ({ onAddNote, patientId }) => {
   // TODO: 7. Create a state for the textarea's value.
   const [noteText, setNoteText] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!noteText.trim()) return;
-    onAddNote(noteText);
+    onAddNote(noteText, patientId);
     setNoteText(''); // Clear textarea after submitting
   };
 
   return (
-    <form onSubmit={handleSubmit} className="add-note-form">
+    <form onSubmit={()=> handleSubmit(noteText, patientId)} className="add-note-form">
       <h4>Add New Visit Note</h4>
       <textarea
         value={noteText}
